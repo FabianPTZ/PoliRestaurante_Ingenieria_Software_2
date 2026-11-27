@@ -1,3 +1,4 @@
+
 from config.conexion import obtener_conexion
 
 
@@ -7,41 +8,48 @@ class UsuarioDAO:
         "administrador": ("administrador", "id_administrador"),
         "mesero": ("mesero", "id_mesero"),
         "cocina": ("cocina", "id_cocina"),
-        "cajero": ("cajero", "id_cajero"),
-        "domiciliario": ("domiciliario", "id_domiciliario")
+        "cajero": ("cajero", "id_cajero")
     }
 
     @staticmethod
-    def buscar_usuario(rol, usuario_login):
-
-        if rol not in UsuarioDAO.ROLES:
-            return None
-
-        tabla, clave = UsuarioDAO.ROLES[rol]
+    def buscar_usuario_por_login(usuario_login):
 
         conexion = obtener_conexion()
         cursor = None
 
         try:
             cursor = conexion.cursor(dictionary=True)
+            usuarios_encontrados = []
 
-            consulta = f"""
-                SELECT
-                    {clave} AS id_usuario,
-                    nombre,
-                    usuario_login,
-                    contrasena_hash,
-                    estado
-                FROM {tabla}
-                WHERE usuario_login = %s
-            """
+            for rol, (tabla, clave) in UsuarioDAO.ROLES.items():
 
-            cursor.execute(consulta, (usuario_login,))
+                consulta = f"""
+                    SELECT
+                        {clave} AS id_usuario,
+                        nombre,
+                        usuario_login,
+                        contrasena_hash,
+                        estado
+                    FROM {tabla}
+                    WHERE usuario_login = %s
+                """
 
-            return cursor.fetchone()
+                cursor.execute(consulta, (usuario_login,))
+                usuario = cursor.fetchone()
+
+                if usuario:
+                    usuario["rol"] = rol
+                    usuarios_encontrados.append(usuario)
+
+            # No iniciar sesión si el usuario está duplicado
+            if len(usuarios_encontrados) != 1:
+                return None
+
+            return usuarios_encontrados[0]
 
         finally:
             if cursor is not None:
                 cursor.close()
 
-            conexion.close()
+            if conexion is not None:
+                conexion.close()

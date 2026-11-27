@@ -19,12 +19,10 @@ def login():
 
     if request.method == "POST":
 
-        rol = request.form.get("rol", "")
         usuario = request.form.get("usuario", "").strip()
         contrasena = request.form.get("contrasena", "")
 
         resultado = AuthManager.autenticar(
-            rol,
             usuario,
             contrasena
         )

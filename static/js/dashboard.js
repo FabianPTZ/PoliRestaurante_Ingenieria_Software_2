@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Cajeros": "/modulo/cajero/",
         "Meseros": "/modulo/mesero/",
         "Cocina": "/modulo/cocina/",
-        "Domiciliarios": "/modulo/domiciliario/",
+        "Domiciliarios": "/domiciliarios/",
         "Clientes": "/modulo/cliente/",
         "Mesas": "/modulo/mesa/",
         "Reservas": "/modulo/reserva/",

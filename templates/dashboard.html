@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block titulo %}
@@ -6,43 +7,51 @@
 
 {% block contenido %}
 
-<div class="contenedor">
+<div class="dashboard">
 
-    <span class="etiqueta">
-        Panel de {{ usuario.rol | capitalize }}
-    </span>
+    <div class="dashboard-encabezado">
+        <span class="etiqueta">
+            PANEL DE {{ usuario.rol | upper }}
+        </span>
 
-    <h1>Bienvenido, {{ usuario.nombre }}</h1>
+        <h1>¡Bienvenido, {{ usuario.nombre }}!</h1>
 
-    <p>Has iniciado sesión correctamente.</p>
+        <p>Has iniciado sesión correctamente en PoliRestaurante.</p>
+    </div>
 
     <div class="tarjeta informacion-usuario">
 
-        <p>
-            Usuario: {{ usuario.usuario_login }}
-        </p>
+        <h2>Información de tu cuenta</h2>
 
-        <p>
-            Rol: {{ usuario.rol | capitalize }}
-        </p>
+        <div class="dato-usuario">
+            <span>Nombre</span>
+            <strong>{{ usuario.nombre }}</strong>
+        </div>
 
-        <p class="estado">
-            Sesión activa
-        </p>
+        <div class="dato-usuario">
+            <span>Usuario</span>
+            <strong>{{ usuario.usuario_login }}</strong>
+        </div>
+
+        <div class="dato-usuario">
+            <span>Rol asignado</span>
+            <strong>{{ usuario.rol | capitalize }}</strong>
+        </div>
+
+        <div class="estado">
+            <span>●</span> Sesión activa
+        </div>
 
     </div>
 
-    <form method="POST"
-          action="{{ url_for('auth.logout') }}">
-
+    <form method="POST" action="{{ url_for('auth.logout') }}">
         <input type="hidden"
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <button type="submit">
+        <button type="submit" class="btn-primario">
             Cerrar sesión
         </button>
-
     </form>
 
 </div>

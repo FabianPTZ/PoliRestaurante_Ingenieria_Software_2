@@ -1,0 +1,132 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}
+    Registrar domiciliario | PoliRestaurante
+{% endblock %}
+
+{% block contenido %}
+
+<div class="contenedor-modulo">
+
+    <div class="encabezado-modulo">
+        <div>
+            <h1>Registro de domiciliarios</h1>
+            <p>Registra los datos personales y del vehículo del domiciliario.</p>
+        </div>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="alerta {{ categoria }}">
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="panel-tabla">
+
+        <form method="POST" action="{{ url_for('domiciliarios.registrar') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <h2>Datos personales</h2>
+
+            <label>Tipo de documento</label>
+            <select name="tipo_documento" required>
+                <option value="">Seleccionar</option>
+                <option value="CC">Cédula de ciudadanía</option>
+                <option value="CE">Cédula de extranjería</option>
+            </select>
+
+            <label>Número de documento</label>
+            <input type="text" name="num_documento" required>
+
+            <label>Nombres</label>
+            <input type="text" name="nombres" required>
+
+            <label>Apellidos</label>
+            <input type="text" name="apellidos" required>
+
+            <label>Teléfono</label>
+            <input type="text" name="telefono" required>
+
+            <label>Correo electrónico (usuario de acceso)</label>
+            <input type="email" name="correo" required>
+
+            <label>Contraseña</label>
+            <input type="password" name="contrasena"
+                   minlength="8" required>
+
+            <h2 style="margin-top: 30px;">
+                Datos del vehículo
+            </h2>
+
+            <label>Tipo de vehículo</label>
+            <select name="tipo_vehiculo" required>
+                <option value="">Seleccionar</option>
+                <option value="Motocicleta">Motocicleta</option>
+                <option value="Bicicleta">Bicicleta</option>
+                <option value="Automóvil">Automóvil</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <label>Placa del vehículo</label>
+            <input type="text" name="placa_vehiculo" required>
+
+            <div style="margin-top: 25px;">
+                <button type="submit" class="btn-primario">
+                    Registrar domiciliario
+                </button>
+            </div>
+
+        </form>
+
+<hr style="margin: 35px 0;">
+
+<h2>Domiciliarios registrados</h2>
+
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Documento</th>
+                <th>Nombre completo</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Vehículo</th>
+                <th>Placa</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for d in domiciliarios %}
+            <tr>
+                <td>{{ d.id_domiciliario }}</td>
+                <td>{{ d.tipo_documento }} {{ d.num_documento }}</td>
+                <td>{{ d.nombres }} {{ d.apellidos }}</td>
+                <td>{{ d.telefono }}</td>
+                <td>{{ d.correo }}</td>
+                <td>{{ d.tipo_vehiculo }}</td>
+                <td>{{ d.placa_vehiculo }}</td>
+                <td>{{ d.estado }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">No hay domiciliarios registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

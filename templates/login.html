@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block titulo %}
@@ -5,6 +6,87 @@
 {% endblock %}
 
 {% block contenido %}
+
+<style>
+    .login-contenedor {
+        width: 90%;
+        max-width: 390px;
+        margin: 45px auto;
+        padding: 35px 30px;
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
+        box-sizing: border-box;
+    }
+
+    .login-contenedor h1 {
+        text-align: center;
+        margin: 12px 0;
+    }
+
+    .login-contenedor p {
+        text-align: center;
+    }
+
+    .login-contenedor .etiqueta {
+        display: block;
+        text-align: center;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .login-formulario {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .login-formulario label {
+        font-weight: 600;
+        margin-top: 8px;
+    }
+
+    .login-formulario input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        box-sizing: border-box;
+        font-size: 15px;
+    }
+
+    .login-formulario button {
+        margin-top: 15px;
+        padding: 13px;
+        border: none;
+        border-radius: 7px;
+        background: #096204;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .login-formulario button:hover {
+        background: #1d4ed8;
+    }
+
+    .mensaje-error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 10px;
+        border-radius: 7px;
+        margin-top: 12px;
+        text-align: center;
+    }
+
+    .pie-login {
+        margin-top: 25px;
+        color: #64748b;
+        font-size: 13px;
+    }
+</style>
 
 <div class="login-contenedor">
 
@@ -24,23 +106,13 @@
         {% endfor %}
     {% endwith %}
 
-    <form method="POST"
+    <form class="login-formulario"
+          method="POST"
           action="{{ url_for('auth.login') }}">
 
         <input type="hidden"
                name="csrf_token"
                value="{{ csrf_token() }}">
-
-        <label for="rol">Tipo de usuario</label>
-
-        <select name="rol" id="rol" required>
-            <option value="">Seleccione un usuario</option>
-            <option value="administrador">Administrador</option>
-            <option value="mesero">Mesero</option>
-            <option value="cocina">Cocina</option>
-            <option value="cajero">Cajero</option>
-            <option value="domiciliario">Domiciliario</option>
-        </select>
 
         <label for="usuario">Usuario</label>
 
