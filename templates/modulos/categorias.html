@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    Categorías | PoliRestaurante
+{% endblock %}
+
+{% block contenido %}
+
+<div class="ruta">
+    Panel administrativo / Productos / Categorías
+</div>
+
+<div class="encabezado-modulo">
+
+    <div>
+        <h1>Categorías</h1>
+        <p>Administra las categorías de productos.</p>
+    </div>
+
+    <button class="btn-primario"
+            onclick="document.getElementById('modal-crear').showModal()">
+        + Nueva categoría
+    </button>
+
+</div>
+
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+
+    {% for tipo, mensaje in mensajes %}
+
+        <div class="alerta {{ tipo }}">
+            {{ mensaje }}
+        </div>
+
+    {% endfor %}
+
+{% endwith %}
+
+<div class="panel-tabla">
+
+    <input type="search"
+           id="buscador"
+           class="buscador"
+           placeholder="Buscar categoría...">
+
+    <div class="tabla-responsive">
+
+        <table class="tabla-datos">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody id="registros">
+
+                {% for categoria in categorias %}
+
+                <tr>
+                    <td>{{ categoria.id_categoria }}</td>
+                    <td>{{ categoria.nombre }}</td>
+
+                    <td class="acciones">
+
+                        <button class="btn-editar"
+                                onclick="document.getElementById('editar-{{ categoria.id_categoria }}').showModal()">
+                            Editar
+                        </button>
+
+                        <form method="POST"
+                              action="{{ url_for('categorias.eliminar', id_categoria=categoria.id_categoria) }}"
+                              onsubmit="return confirm('¿Deseas eliminar esta categoría?')">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button class="btn-eliminar"
+                                    type="submit">
+                                Eliminar
+                            </button>
+
+                        </form>
+
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="3" class="sin-registros">
+                        No hay categorías registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Ventana para crear -->
+
+<dialog id="modal-crear" class="modal">
+
+    <h2>Nueva categoría</h2>
+
+    <form method="POST"
+          action="{{ url_for('categorias.crear') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Nombre de la categoría</label>
+
+        <input type="text"
+               name="nombre"
+               maxlength="100"
+               placeholder="Ejemplo: Bebidas"
+               required>
+
+        <div class="acciones-modal">
+
+            <button type="button"
+                    class="btn-secundario"
+                    onclick="this.closest('dialog').close()">
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn-primario">
+                Guardar
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- Ventanas para editar -->
+
+{% for categoria in categorias %}
+
+<dialog id="editar-{{ categoria.id_categoria }}"
+        class="modal">
+
+    <h2>Editar categoría</h2>
+
+    <form method="POST"
+          action="{{ url_for('categorias.editar', id_categoria=categoria.id_categoria) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Nombre de la categoría</label>
+
+        <input type="text"
+               name="nombre"
+               value="{{ categoria.nombre }}"
+               maxlength="100"
+               required>
+
+        <div class="acciones-modal">
+
+            <button type="button"
+                    class="btn-secundario"
+                    onclick="this.closest('dialog').close()">
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn-primario">
+                Actualizar
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+{% endfor %}
+
+<script>
+    document.getElementById("buscador")
+        .addEventListener("input", function () {
+
+            const texto = this.value.toLowerCase();
+
+            document.querySelectorAll("#registros tr")
+                .forEach(fila => {
+
+                    fila.hidden = !fila.textContent
+                        .toLowerCase()
+                        .includes(texto);
+
+                });
+
+        });
+</script>
+
+{% endblock %}

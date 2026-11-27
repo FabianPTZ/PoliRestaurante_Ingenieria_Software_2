@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    Dashboard | PoliRestaurante
+{% endblock %}
+
+{% block contenido %}
+
+<div class="ruta">
+    Panel administrativo /
+    <span id="ruta-modulo">Inicio</span>
+</div>
+
+<section id="vista-inicio">
+
+    <div class="bienvenida">
+
+        <span class="etiqueta">
+            INGENIERÍA DE SOFTWARE II
+        </span>
+
+        <h1>Bienvenido a PoliRestaurante</h1>
+
+        <p>
+            Gestiona todas las operaciones de tu restaurante
+            desde un solo lugar.
+        </p>
+
+    </div>
+
+    <h2 class="titulo-seccion">Accesos rápidos</h2>
+
+    <div class="accesos-rapidos">
+
+        {% for nombre, icono in [
+            ("Pedidos", "📋"),
+            ("Mesas", "🍽"),
+            ("Productos", "🛍"),
+            ("Inventario", "📦")
+        ] %}
+
+            <button class="tarjeta-acceso"
+                    data-modulo="{{ nombre }}">
+
+                <span class="icono-tarjeta">
+                    {{ icono }}
+                </span>
+
+                <strong>{{ nombre }}</strong>
+
+                <small>Gestionar módulo →</small>
+
+            </button>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="resumen">
+
+        <div class="tarjeta-resumen">
+            <span>Módulos disponibles</span>
+            <strong>20</strong>
+        </div>
+
+        <div class="tarjeta-resumen">
+            <span>Tipos de empleados</span>
+            <strong>5</strong>
+        </div>
+
+        <div class="tarjeta-resumen">
+            <span>Categorías de gestión</span>
+            <strong>6</strong>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="vista-modulo" hidden>
+
+    <h1 id="titulo-modulo"></h1>
+
+    <div class="panel-tabla">
+
+        <h2>Gestión de registros</h2>
+
+        <p>
+            Este espacio mostrará los registros
+            del módulo seleccionado.
+        </p>
+
+        <div class="tabla-vacia">
+            <span>📋</span>
+            <p>Módulo pendiente de implementación</p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

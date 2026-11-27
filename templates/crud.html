@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    {{ modulo.titulo }} | PoliRestaurante
+{% endblock %}
+
+{% macro formulario(registro=None) %}
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    {% for campo, config in modulo.campos.items() if not config.get("calculado") %}
+
+        {% set valor = registro.get(campo, '') if registro and not config.get('privado') else '' %}
+
+        <label>{{ config.label }}</label>
+
+        {% if config.tipo == "password" %}
+
+            <input type="password"
+                   name="{{ campo }}"
+                   minlength="8"
+                   autocomplete="new-password"
+                   placeholder="{{ 'Dejar vacía para conservar la contraseña' if registro else 'Mínimo 8 caracteres' }}"
+                   {% if not registro %}required{% endif %}>
+
+        {% elif config.tipo == "select" %}
+
+            <select name="{{ campo }}"
+                    {% if config.required %}required{% endif %}>
+
+                <option value="">Seleccione una opción</option>
+
+                {% for id_opcion, nombre in opciones[campo] %}
+
+                    <option value="{{ id_opcion }}"
+                        {% if valor == id_opcion %}selected{% endif %}>
+                        {{ nombre }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        {% elif config.tipo == "textarea" %}
+
+            <textarea name="{{ campo }}"
+                      maxlength="{{ config.max }}"
+                      rows="3"
+                      {% if config.required %}required{% endif %}>{{ valor if valor is not none else '' }}</textarea>
+
+        {% else %}
+
+            <input type="{{ 'number' if config.tipo == 'integer' else config.tipo }}"
+                   name="{{ campo }}"
+                   value="{% if config.tipo == 'datetime-local' and valor %}{{ valor.strftime('%Y-%m-%dT%H:%M') }}{% else %}{{ valor if valor is not none else '' }}{% endif %}"
+                   {% if config.max is defined %}
+                       maxlength="{{ config.max }}"
+                   {% endif %}
+                   {% if config.tipo == "number" %}
+                       min="0" max="99999999.99" step="0.01"
+                   {% elif config.tipo == "integer" %}
+                       min="1" max="2147483647" step="1"
+                   {% endif %}
+                   {% if config.required %}required{% endif %}>
+
+        {% endif %}
+
+    {% endfor %}
+
+
+    {% if tabla == "pago" %}
+        <label>Dinero recibido (COP)</label>
+        <input type="number"
+               name="monto_recibido"
+               min="0"
+               max="99999999.99"
+               step="0.01">
+    {% endif %}
+
+    <div class="acciones-modal">
+
+        <button type="button"
+                class="btn-secundario"
+                onclick="this.closest('dialog').close()">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn-primario">
+            Guardar
+        </button>
+
+    </div>
+
+{% endmacro %}
+
+{% block contenido %}
+
+<div class="ruta">
+    Panel administrativo / {{ modulo.titulo }}
+</div>
+
+<div class="encabezado-modulo">
+
+    <div>
+        <h1>{{ modulo.titulo }}</h1>
+        <p>Consulta y administra los registros del módulo.</p>
+    </div>
+
+    {% if not modulo.get("solo_lectura") %}
+    <button class="btn-primario"
+            onclick="document.getElementById('modal-crear').showModal()">
+        + Nuevo registro
+    </button>
+    {% endif %}
+
+</div>
+
+{% for tipo, mensaje in get_flashed_messages(with_categories=true) %}
+
+    <div class="alerta {{ tipo }}">{{ mensaje }}</div>
+
+{% endfor %}
+
+<div class="panel-tabla">
+
+    <input type="search"
+           id="buscador"
+           class="buscador"
+           placeholder="Buscar registros...">
+
+    <div class="tabla-responsive">
+
+        <table class="tabla-datos">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+
+                    {% for campo, config in modulo.campos.items() if not config.get('privado') %}
+                        <th>{{ config.label }}</th>
+                    {% endfor %}
+
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody id="registros">
+
+                {% for registro in registros %}
+
+                    <tr>
+
+                        <td>{{ registro[modulo.pk] }}</td>
+
+                        {% for campo, config in modulo.campos.items() if not config.get('privado') %}
+
+                            <td>
+
+                                {% if config.tipo == "select" %}
+
+                                    {{ etiquetas[campo].get(registro[campo], "Sin asignar") }}
+
+                                {% else %}
+
+                                    {{ registro[campo] if registro[campo] is not none else "-" }}
+
+                                    {% if tabla == "inventario" and campo == "cantidad" %}
+                                        {% if registro.cantidad <= registro.stock_minimo %}
+                                            <span style="color:#b86a43;font-weight:bold;">
+                                                Stock bajo
+                                            </span>
+                                        {% endif %}
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </td>
+
+                        {% endfor %}
+
+                        <td class="acciones">
+
+                            {% if tabla == "recibo" %}
+
+                                <a class="btn-editar"
+                                   href="{{ url_for('ver_recibo', id_recibo=registro.id_recibo) }}">
+                                    Ver recibo
+                                </a>
+
+                            {% elif tabla == "pago" %}
+
+                                {% if registro.estado == "Registrado" %}
+
+                                    <button class="btn-eliminar"
+                                            onclick="document.getElementById('anular-{{ registro.id_pago }}').showModal()">
+                                        Anular
+                                    </button>
+
+                                {% else %}
+                                    <span>Pago anulado</span>
+                                {% endif %}
+
+                            {% elif modulo.get("solo_crear") or
+                                  (tabla == "compra" and registro.estado != "Pendiente") or
+                                  (tabla in ["pedido", "domicilio"] and registro.estado == "Entregado") %}
+
+                                <span>Registro protegido</span>
+
+                            {% else %}
+
+                            <button class="btn-editar"
+                                    onclick="document.getElementById('editar-{{ registro[modulo.pk] }}').showModal()">
+                                Editar
+                            </button>
+
+                            {% if tabla not in ["pedido", "domicilio"] %}
+                            <form method="POST"
+                                  action="{{ url_for('eliminar_registro', tabla=tabla, id_registro=registro[modulo.pk]) }}"
+                                  onsubmit="return confirm('¿Deseas eliminar este registro?')">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="btn-eliminar">
+                                    Eliminar
+                                </button>
+
+                            </form>
+                            {% endif %}
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="{{ modulo.campos|length + 2 }}"
+                            class="sin-registros">
+                            No hay registros disponibles.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<dialog id="modal-crear" class="modal">
+
+    <h2>Nuevo registro</h2>
+
+    <form method="POST"
+          action="{{ url_for('crear_registro', tabla=tabla) }}">
+
+        {{ formulario() }}
+
+    </form>
+
+</dialog>
+
+{% for registro in registros %}
+
+    <dialog id="editar-{{ registro[modulo.pk] }}" class="modal">
+
+        <h2>Editar registro</h2>
+
+        <form method="POST"
+              action="{{ url_for('editar_registro', tabla=tabla, id_registro=registro[modulo.pk]) }}">
+
+            {{ formulario(registro) }}
+
+        </form>
+
+    </dialog>
+
+{% endfor %}
+
+<script>
+    document.getElementById("buscador")
+        .addEventListener("input", function () {
+
+            const texto = this.value.toLowerCase();
+
+            document.querySelectorAll("#registros tr")
+                .forEach(fila => {
+                    fila.hidden = !fila.textContent
+                        .toLowerCase()
+                        .includes(texto);
+                });
+        });
+</script>
+
+
+{% if tabla == "domiciliario" %}
+
+<script>
+document.querySelectorAll("dialog form").forEach(formulario => {
+
+    const vehiculo = formulario.querySelector(
+        '[name="tipo_vehiculo"]'
+    );
+
+    const placa = formulario.querySelector(
+        '[name="placa"]'
+    );
+
+    if (!vehiculo || !placa) return;
+
+    const etiqueta = placa.previousElementSibling;
+
+    function actualizarPlaca() {
+
+        const esMoto = vehiculo.value === "Moto";
+
+        placa.hidden = !esMoto;
+        placa.disabled = !esMoto;
+        placa.required = esMoto;
+
+        placa.style.display = esMoto ? "" : "none";
+
+        if (etiqueta && etiqueta.tagName === "LABEL") {
+            etiqueta.style.display = esMoto ? "" : "none";
+            etiqueta.textContent = "Placa *";
+        }
+
+        if (!esMoto) {
+            placa.value = "";
+        }
+    }
+
+    vehiculo.addEventListener("change", actualizarPlaca);
+
+    placa.addEventListener("input", () => {
+        placa.value = placa.value.toUpperCase();
+    });
+
+    actualizarPlaca();
+});
+</script>
+
+{% endif %}
+
+{% if tabla == "pedido" %}
+
+<script>
+document.querySelectorAll("dialog form").forEach(formulario => {
+
+    const tipo = formulario.querySelector('[name="tipo_pedido"]');
+    const mesa = formulario.querySelector('[name="id_mesa"]');
+    const direccion = formulario.querySelector(
+        '[name="direccion_entrega"]'
+    );
+
+    if (!tipo || !mesa || !direccion) return;
+
+    function mostrarCampo(campo, mostrar) {
+
+        campo.style.display = mostrar ? "" : "none";
+        campo.disabled = !mostrar;
+        campo.required = mostrar;
+
+        const etiqueta = campo.previousElementSibling;
+
+        if (etiqueta && etiqueta.tagName === "LABEL") {
+            etiqueta.style.display = mostrar ? "" : "none";
+        }
+    }
+
+    function actualizarTipoPedido() {
+
+        mostrarCampo(mesa, tipo.value === "MESA");
+
+        mostrarCampo(
+            direccion,
+            tipo.value === "DOMICILIO"
+        );
+    }
+
+    tipo.addEventListener("change", actualizarTipoPedido);
+
+    actualizarTipoPedido();
+});
+</script>
+
+{% endif %}
+
+
+{% if tabla == "pago" %}
+
+    {% for registro in registros if registro.estado == "Registrado" %}
+
+        <dialog id="anular-{{ registro.id_pago }}" class="modal">
+
+            <h2>Anular pago #{{ registro.id_pago }}</h2>
+
+            <form method="POST"
+                  action="{{ url_for('anular_registro_pago', id_pago=registro.id_pago) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Cajero responsable</label>
+
+                <select name="id_cajero" required>
+                    <option value="">Seleccione un cajero</option>
+
+                    {% for identificador, nombre in opciones.id_cajero %}
+                        <option value="{{ identificador }}">
+                            {{ nombre }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <label>Motivo de anulación</label>
+
+                <textarea name="motivo_anulacion"
+                          maxlength="255"
+                          required></textarea>
+
+                <div class="acciones-modal">
+
+                    <button type="button"
+                            class="btn-secundario"
+                            onclick="this.closest('dialog').close()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn-eliminar">
+                        Confirmar anulación
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+    {% endfor %}
+
+<script>
+document.querySelectorAll("dialog form").forEach(formulario => {
+
+    const metodo = formulario.querySelector('[name="metodo_pago"]');
+
+    if (!metodo) return;
+
+    const efectivo = formulario.querySelector('[name="monto_recibido"]');
+    const aprobacion = formulario.querySelector('[name="numero_aprobacion"]');
+    const referencia = formulario.querySelector('[name="referencia_transferencia"]');
+
+    function mostrar(campo, visible) {
+
+        if (!campo) return;
+
+        campo.style.display = visible ? "" : "none";
+        campo.disabled = !visible;
+        campo.required = visible;
+
+        const etiqueta = campo.previousElementSibling;
+
+        if (etiqueta && etiqueta.tagName === "LABEL") {
+            etiqueta.style.display = visible ? "" : "none";
+        }
+
+        if (!visible) campo.value = "";
+    }
+
+    function actualizarMetodoPago() {
+
+        mostrar(efectivo, metodo.value === "Efectivo");
+        mostrar(aprobacion, metodo.value === "Tarjeta");
+        mostrar(referencia, metodo.value === "Transferencia");
+    }
+
+    metodo.addEventListener("change", actualizarMetodoPago);
+
+    actualizarMetodoPago();
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

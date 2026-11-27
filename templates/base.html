@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block titulo %}PoliRestaurante{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body>
+
+    <header class="barra-superior">
+
+        <button id="toggle-menu"
+                class="boton-menu"
+                aria-label="Abrir o cerrar menú"
+                aria-expanded="true">
+            ☰
+        </button>
+
+        <div class="marca">
+            🍴 PoliRestaurante
+        </div>
+
+        <span class="perfil">Panel administrativo</span>
+
+    </header>
+
+    <div class="aplicacion">
+
+        <aside class="sidebar" id="sidebar">
+
+            <p class="titulo-menu">MENÚ PRINCIPAL</p>
+
+            <button class="opcion-menu activo"
+                    data-modulo="Inicio">
+                ⌂ Inicio
+            </button>
+
+            {% set grupos = [
+                ("👥 Personal", [
+                    "Administradores", "Cajeros",
+                    "Meseros", "Cocina", "Domiciliarios"
+                ]),
+                ("🍴 Restaurante", [
+                    "Mesas", "Clientes", "Reservas"
+                ]),
+                ("📋 Pedidos", [
+                    "Pedidos", "Detalles de pedido",
+                    "Historial de estados", "Domicilios"
+                ]),
+                ("🛍 Productos", [
+                    "Productos", "Categorías"
+                ]),
+                ("📦 Inventario", [
+                    "Inventario", "Movimientos",
+                    "Compras", "Detalles de compra"
+                ]),
+                ("💳 Finanzas", [
+                    "Pagos", "Recibos"
+                ])
+            ] %}
+
+            {% for grupo, opciones in grupos %}
+
+                <details class="grupo-menu">
+
+                    <summary>{{ grupo }}</summary>
+
+                    <div class="submenu">
+
+                        {% for opcion in opciones %}
+
+                            <button class="opcion-menu"
+                                    data-modulo="{{ opcion }}">
+                                {{ opcion }}
+                            </button>
+
+                        {% endfor %}
+
+                    </div>
+
+                </details>
+
+            {% endfor %}
+
+            <div class="pie-menu">
+                Ingeniería de Software II
+            </div>
+
+        </aside>
+
+        <main class="contenido">
+
+            {% block contenido %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}">
+    </script>
+
+</body>
+</html>

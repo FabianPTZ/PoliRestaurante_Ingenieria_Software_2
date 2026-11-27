@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    Panel | PoliRestaurante
+{% endblock %}
+
+{% block contenido %}
+
+<div class="contenedor">
+
+    <span class="etiqueta">
+        Panel de {{ usuario.rol | capitalize }}
+    </span>
+
+    <h1>Bienvenido, {{ usuario.nombre }}</h1>
+
+    <p>Has iniciado sesión correctamente.</p>
+
+    <div class="tarjeta informacion-usuario">
+
+        <p>
+            Usuario: {{ usuario.usuario_login }}
+        </p>
+
+        <p>
+            Rol: {{ usuario.rol | capitalize }}
+        </p>
+
+        <p class="estado">
+            Sesión activa
+        </p>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">
+            Cerrar sesión
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

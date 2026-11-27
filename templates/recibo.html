@@ -1,0 +1,172 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}
+Recibo {{ recibo.numero_recibo }}
+{% endblock %}
+
+{% block contenido %}
+
+<style>
+    .recibo-documento {
+        background: white;
+        color: #243b32;
+        max-width: 650px;
+        margin: 30px auto;
+        padding: 30px;
+        border: 1px solid #dce3da;
+        border-radius: 12px;
+    }
+
+    .recibo-documento h1,
+    .recibo-documento h2 {
+        text-align: center;
+        color: #173e35;
+    }
+
+    .recibo-documento table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .recibo-documento td,
+    .recibo-documento th {
+        padding: 10px 5px;
+        border-bottom: 1px solid #dce3da;
+        text-align: left;
+    }
+
+    .recibo-total {
+        font-size: 22px;
+        font-weight: bold;
+        text-align: right;
+    }
+
+    .recibo-anulado {
+        color: #a52a2a;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .recibo-documento,
+        .recibo-documento * {
+            visibility: visible;
+        }
+
+        .recibo-documento {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            border: none;
+            box-shadow: none;
+        }
+
+        .no-imprimir,
+        .no-imprimir * {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="recibo-documento">
+
+    <h1>POLIRESTAURANTE</h1>
+    <h2>Recibo de pago</h2>
+
+    {% if recibo.estado == "Anulado" %}
+        <p class="recibo-anulado">RECIBO ANULADO</p>
+        <p>Motivo: {{ recibo.motivo_anulacion }}</p>
+    {% endif %}
+
+    <p><strong>Recibo:</strong> {{ recibo.numero_recibo }}</p>
+    <p><strong>Pedido:</strong> #{{ recibo.id_pedido }}</p>
+    <p><strong>Fecha:</strong> {{ recibo.fecha_emision }}</p>
+    <p><strong>Cajero:</strong> {{ recibo.cajero }}</p>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for detalle in detalles %}
+
+                <tr>
+                    <td>{{ detalle.nombre }}</td>
+                    <td>{{ detalle.cantidad }}</td>
+                    <td>${{ "{:,.2f}".format(detalle.precio_unitario) }}</td>
+                    <td>${{ "{:,.2f}".format(detalle.subtotal) }}</td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <p>Envío: ${{ "{:,.2f}".format(recibo.costo_envio) }}</p>
+
+    <p class="recibo-total">
+        Total: ${{ "{:,.2f}".format(recibo.monto) }}
+    </p>
+
+    <p>Método de pago: {{ recibo.metodo_pago }}</p>
+
+    {% if recibo.metodo_pago == "Efectivo" %}
+
+        <p>
+            Recibido:
+            ${{ "{:,.2f}".format(recibo.monto_recibido or 0) }}
+        </p>
+
+        <p>
+            Cambio:
+            ${{ "{:,.2f}".format(recibo.cambio or 0) }}
+        </p>
+
+    {% elif recibo.metodo_pago == "Tarjeta" %}
+
+        <p>Aprobación: {{ recibo.numero_aprobacion }}</p>
+
+    {% else %}
+
+        <p>Referencia: {{ recibo.referencia_transferencia }}</p>
+
+    {% endif %}
+
+    <p style="text-align:center;">
+        Gracias por tu compra
+    </p>
+
+    <div class="no-imprimir">
+
+        <button class="btn-primario"
+                onclick="window.print()">
+            Imprimir recibo
+        </button>
+
+        <a class="btn-secundario"
+           href="{{ url_for('listar_registros', tabla='recibo') }}">
+            Regresar
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

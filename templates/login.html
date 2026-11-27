@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    Iniciar sesión | PoliRestaurante
+{% endblock %}
+
+{% block contenido %}
+
+<div class="login-contenedor">
+
+    <span class="etiqueta">
+        Ingeniería de Software II
+    </span>
+
+    <h1>PoliRestaurante</h1>
+
+    <p>Inicia sesión para continuar</p>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% for mensaje in mensajes %}
+            <div class="mensaje-error">
+                {{ mensaje }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST"
+          action="{{ url_for('auth.login') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="rol">Tipo de usuario</label>
+
+        <select name="rol" id="rol" required>
+            <option value="">Seleccione un usuario</option>
+            <option value="administrador">Administrador</option>
+            <option value="mesero">Mesero</option>
+            <option value="cocina">Cocina</option>
+            <option value="cajero">Cajero</option>
+            <option value="domiciliario">Domiciliario</option>
+        </select>
+
+        <label for="usuario">Usuario</label>
+
+        <input type="text"
+               id="usuario"
+               name="usuario"
+               placeholder="Ingrese su usuario"
+               autocomplete="username"
+               required>
+
+        <label for="contrasena">Contraseña</label>
+
+        <input type="password"
+               id="contrasena"
+               name="contrasena"
+               placeholder="Ingrese su contraseña"
+               autocomplete="current-password"
+               required>
+
+        <button type="submit">
+            Iniciar sesión
+        </button>
+
+    </form>
+
+    <p class="pie-login">
+        Sistema de gestión de restaurantes
+    </p>
+
+</div>
+
+{% endblock %}
