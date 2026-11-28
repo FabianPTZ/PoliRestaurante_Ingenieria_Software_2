@@ -17,7 +17,6 @@ from dotenv import load_dotenv
 from mysql.connector import Error, IntegrityError
 
 from controllers.auth_controller import auth
-from controllers.domiciliario_controller import domiciliarios
 from models.entidades import MODULOS
 from managers.crud_manager import (
     CrudManager, anular_pago, consultar_recibo
@@ -37,7 +36,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 csrf = CSRFProtect(app)
 
 app.register_blueprint(auth)
-app.register_blueprint(domiciliarios)
+
 
 # ==========================================
 # DASHBOARD PRINCIPAL
@@ -45,10 +44,7 @@ app.register_blueprint(domiciliarios)
 
 @app.route("/")
 def inicio():
-    if "usuario" not in session:
-        return redirect(url_for("auth.login"))
-
-    return redirect(url_for("auth.dashboard"))
+    return render_template("index.html")
 
 
 # ==========================================
